@@ -1,0 +1,100 @@
+.ai-review {
+  [hidden] {
+    display: none !important;
+  }
+
+  .ai-review-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-block-size: 28rem;
+    overflow: auto;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  .ai-review-reasons {
+    padding-inline-start: 1.125rem;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+
+    li + li {
+      margin-block-start: 0.25rem;
+    }
+  }
+
+  .ai-review-table-wrap {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(70vh, 42rem);
+  }
+
+  .ai-review-audit-table {
+    font-size: 0.875rem;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background-color: var(--bs-body-bg);
+      border-bottom-width: 2px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: var(--bs-secondary-color);
+      padding-block: 0.625rem;
+    }
+
+    th,
+    td {
+      padding-inline: 0.75rem;
+      padding-block: 0.625rem;
+      vertical-align: top;
+    }
+
+    .ai-col-date,
+    .ai-col-post,
+    .ai-col-verdict,
+    .ai-col-score,
+    .ai-col-action,
+    .ai-col-actor {
+      width: 1%;
+      white-space: nowrap;
+    }
+
+    .ai-col-model {
+      width: 1%;
+      max-inline-size: 14rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ai-col-reasons {
+      min-inline-size: 24rem;
+      width: 45%;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+  }
+
+  .ai-review-filter-nav {
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    .nav-link[aria-current="page"] {
+      position: relative;
+      font-weight: 600;
+    }
+  }
+
+  .ai-review-snapshot summary {
+    cursor: pointer;
+  }
+
+  @media (min-width: 992px) {
+    .border-end-lg {
+      border-inline-end: var(--bs-border-width, 1px) solid var(--bs-border-color);
+    }
+  }
+}

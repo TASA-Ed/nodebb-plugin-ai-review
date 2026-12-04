@@ -1,0 +1,31 @@
+{
+  "id": "nodebb-plugin-ai-review",
+  "name": "AI Review",
+  "description": "AI post moderation with native queues and revision-safe edit review",
+  "library": "./build/index.js",
+  "hooks": [
+    { "hook": "static:app.load", "method": "init" },
+    { "hook": "filter:admin.header.build", "method": "addAdminNavigation" },
+    { "hook": "filter:middleware.renderHeader", "method": "addModerationNavigation" },
+    { "hook": "filter:post.shouldQueue", "method": "shouldQueue" },
+    { "hook": "filter:post-queue.save", "method": "saveQueue" },
+    { "hook": "filter:post-queue.get", "method": "getQueue" },
+    { "hook": "filter:post-queue:submitFromQueue", "method": "prepareQueue" },
+    { "hook": "action:post-queue.save", "method": "queued" },
+    { "hook": "action:post-queue:submitFromQueue", "method": "approvedQueue" },
+    { "hook": "action:post-queue:removeFromQueue", "method": "removedQueue" },
+    { "hook": "filter:topic.post", "method": "remoteTopic" },
+    { "hook": "filter:topic.reply", "method": "remoteReply" },
+    { "hook": "action:post.edit", "method": "edit" },
+    { "hook": "action:posts.purge", "method": "purge" },
+    { "hook": "action:user.updateProfile", "method": "updateProfile" },
+    { "hook": "static:user.delete", "method": "deleteUser" }
+  ],
+  "modules": {
+    "../admin/plugins/ai-review.js": "build/admin.js",
+    "../client/ai-review/review.js": "build/review.js"
+  },
+  "templates": "templates",
+  "scss": ["public/scss/style.scss"],
+  "languages": "public/languages"
+}

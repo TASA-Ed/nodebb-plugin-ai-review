@@ -1,0 +1,50 @@
+{
+  "name": "@tasaed/nodebb-plugin-ai-review",
+  "version": "1.0.0",
+  "description": "Fail-closed AI moderation for NodeBB posts and edits.",
+  "license": "MIT",
+  "author": "TASA-Ed Studio",
+  "contributors": [
+    "ccd2s <tasaedem@outlook.com>"
+  ],
+  "files": [
+    "build",
+    "lib",
+    "public",
+    "templates",
+    "plugin.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "main": "./build/index.js",
+  "scripts": {
+    "dev": "rolldown -c rolldown.config.ts --watch",
+    "build": "rolldown -c rolldown.config.ts && pnpm typecheck",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "lint": "oxlint lib public test rolldown.config.ts",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "3.0.96",
+    "ai": "7.0.184"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "rolldown": "^1.3.4",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "nbbpm": {
+    "compatibility": "^4.14.0"
+  }
+}
