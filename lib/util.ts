@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Id, ReviewFilterType, Settings } from "./types.js";
-import { db, nconf, privileges, user, winston } from "./host.js";
+import { db, groups, nconf, privileges, user, winston } from "./host.js";
 import * as settingsStore from "./settings.js";
 
 const HTML_ENTITIES: Record<string, string> = {
@@ -72,6 +72,11 @@ export async function isModerator(uid: Id | undefined): Promise<boolean> {
 export async function canModerate(uid: Id | undefined, cid: Id | undefined): Promise<boolean> {
   if (!(Number(uid) > 0)) return false;
   return (await isStaff(uid)) || (await privileges.categories.isAdminOrMod(cid, uid));
+}
+
+/** Return the NodeBB administrator and global moderator group names across 4.16.x and 4.17+. */
+export function staffGroups(): string[] {
+  return ["administrators", groups?.GLOBAL_MODERATORS || "Global Moderators"];
 }
 
 export interface Poller {

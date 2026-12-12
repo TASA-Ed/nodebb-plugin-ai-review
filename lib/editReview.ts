@@ -16,7 +16,7 @@ import * as pending from "./pending.js";
 import { createReviewEngine } from "./reviewEngine.js";
 import * as scope from "./scope.js";
 import * as settings from "./settings.js";
-import { canModerate, escapeHtml, fresh, isStaff, sha256 } from "./util.js";
+import { canModerate, escapeHtml, fresh, isStaff, sha256, staffGroups } from "./util.js";
 
 const DUE = "ai-review:edit:due";
 const stateKey = (pid: Id) => `ai-review:edit:state:${pid}`;
@@ -115,7 +115,7 @@ async function notify(record: PendingRecord, author = false): Promise<void> {
         notification,
         moderators.map((m) => m.uid)
       );
-      await notifications.pushGroups(notification, ["administrators", "Global Moderators"]);
+      await notifications.pushGroups(notification, staffGroups());
     }
   } catch {
     winston.warn("[ai-review] Could not deliver a moderation notification");

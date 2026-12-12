@@ -29,6 +29,7 @@ interface HarnessOptions {
   debounceSeconds?: number;
   suspiciousProfileAction?: "keep" | "rollback";
   profileEnabled?: boolean;
+  globalModeratorsGroup?: string;
 }
 
 function harness(options: HarnessOptions = {}) {
@@ -175,6 +176,9 @@ function harness(options: HarnessOptions = {}) {
       }
     },
     groups: {
+      ...(options.globalModeratorsGroup
+        ? { GLOBAL_MODERATORS: options.globalModeratorsGroup }
+        : {}),
       isMemberOfAny: async (uid: Id, list: string[]) =>
         Number(uid) === 99 && list.includes("trusted")
     },
@@ -512,4 +516,29 @@ test("provider errors retry once and then fail closed into pending queue", async
   const pendingSig = await h.profileReview.getPending(11, "signature");
   assert.ok(pendingSig);
   assert.equal(pendingSig.verdict, "ERROR");
+});
+
+test("pending profile notifications use groups.GLOBAL_MODERATORS when provided", async () => {
+  const h = harness({ globalModeratorsGroup: "global-moderators" });
+  h.setVerdict(async () => ({
+    verdict: "SUSPICIOUS",
+    score: 0.65,
+    reasons: ["Suspicious bio"],
+    categories: ["spam"],
+    model: "m1"
+  }));
+  const alice = h.users.get("10")!;
+  alice.aboutme = "visit sketchy.example";
+  await h.profileReview.enqueue({
+    uid: 10,
+    data: { uid: 10, aboutme: "visit sketchy.example" },
+    fields: ["aboutme"],
+    oldData: { aboutme: "old bio" }
+  });
+  await h.profileReview.tick();
+  assert.ok(
+    h.notices.some(
+      (n) => n.groups?.includes("administrators") && n.groups.includes("global-moderators")
+    )
+  );
 });

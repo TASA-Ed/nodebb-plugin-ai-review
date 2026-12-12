@@ -122,6 +122,7 @@ interface Host {
     isAdministrator(uid: Id): Promise<boolean>;
     isGlobalModerator(uid: Id): Promise<boolean>;
   };
+  groups?: { GLOBAL_MODERATORS?: string };
   privileges: {
     posts: { canEdit(pid: Id, uid: Id): Promise<{ flag: boolean }> };
     categories: { isAdminOrMod(cid: Id, uid: Id): Promise<boolean> };
@@ -684,6 +685,26 @@ if (process.env.AI_REVIEW_TEST_WORKER === "1") {
     await h.load("editReview").enqueue({ post: { pid: 7, changed: false }, uid: 8 });
     await h.load("editReview").enqueue({ post: { pid: 7, changed: true }, uid: 99 });
     assert.equal(await h.db.sortedSetCard("ai-review:edit:due"), 0);
+  });
+
+  test("pending edit notifications target groups.GLOBAL_MODERATORS when provided and fall back on older hosts", async () => {
+    for (const [globalMods, expected] of [
+      ["global-moderators", "global-moderators"],
+      [undefined, "Global Moderators"]
+    ] as const) {
+      const h = harness();
+      if (globalMods) h.host.groups = { GLOBAL_MODERATORS: globalMods };
+      await seed(h);
+      h.setVerdict(async () => ({ verdict: "SUSPICIOUS", score: 0.6, reasons: ["review"] }));
+      await edit(h);
+      await mature(h);
+      await h.load("editReview").tick();
+      assert.ok(
+        h.sent.some(
+          (item) => item.groups?.includes("administrators") && item.groups.includes(expected)
+        )
+      );
+    }
   });
 
   test("an edit during AI review preserves newer due/generation and refuses stale rollback", async () => {

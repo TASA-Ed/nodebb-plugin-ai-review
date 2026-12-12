@@ -16,7 +16,7 @@ import * as locks from "./locks.js";
 import { createReviewEngine } from "./reviewEngine.js";
 import * as scope from "./scope.js";
 import * as settings from "./settings.js";
-import { escapeHtml, fresh, isStaff, sha256 } from "./util.js";
+import { escapeHtml, fresh, isStaff, sha256, staffGroups } from "./util.js";
 
 const DUE = "ai-review:profile:due";
 const PENDING_INDEX = "ai-review:profile:pending";
@@ -188,7 +188,7 @@ async function notify(record: PendingProfileRecord, author = false): Promise<voi
     if (author) {
       await notifications.push(notification, [record.uid]);
     } else {
-      await notifications.pushGroups(notification, ["administrators", "Global Moderators"]);
+      await notifications.pushGroups(notification, staffGroups());
     }
   } catch {
     winston.warn("[ai-review] Could not deliver a profile moderation notification");

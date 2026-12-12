@@ -377,7 +377,11 @@ export interface HostModules {
     } | null>;
     setUserField(uid: Id, field: string, value: unknown): Promise<unknown>;
   };
-  groups: { isMemberOfAny(uid: Id | undefined, groups: string[]): Promise<boolean> };
+  groups: {
+    GLOBAL_MODERATORS?: string;
+    isMemberOfAny(uid: Id | undefined, groups: string[]): Promise<boolean>;
+  };
+
   categories: {
     getCategoryField(cid: Id | undefined, field: string): Promise<unknown>;
     getModerators(cid: Id): Promise<{ uid: Id }[]>;
